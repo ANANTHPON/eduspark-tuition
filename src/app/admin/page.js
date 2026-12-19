@@ -156,6 +156,18 @@ export default function MentorAdmin() {
     }
   }
 
+  async function updateInquiryStatus(id, status) {
+    const res = await fetch("/api/enroll", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status })
+    }).then((r) => r.json());
+    if (res.status) {
+      await loadAll();
+      notify(`Inquiry marked ${status}`);
+    }
+  }
+
   if (!unlocked) {
     return (
       <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center p-4">
@@ -385,30 +397,56 @@ export default function MentorAdmin() {
           ))}
         </div>
 
-        {/* Enrollments */}
+        {/* Batch Inquiries & Contact Leads */}
         <div className="p-6 rounded-3xl bg-white border border-slate-200 space-y-3">
           <h3 className="font-extrabold text-base flex items-center gap-2">
-            <Users className="w-4 h-4 text-indigo-600" /> Enrolled Students ({enrollments.length})
+            <Users className="w-4 h-4 text-indigo-600" /> Batch Inquiries &amp; Leads ({enrollments.length})
           </h3>
           {enrollments.map((enr) => (
             <div
               key={enr.id}
-              className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between gap-2 text-xs"
+              className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs"
             >
-              <div>
+              <div className="space-y-1">
                 <p className="font-bold text-sm">
-                  {enr.studentName} ({enr.studentEmail})
+                  {enr.studentName} • {enr.studentPhone || enr.studentEmail}
                 </p>
                 <p className="text-slate-500">
                   {enr.courseTitle} • {enr.enrollCode}
                 </p>
+                {enr.message && <p className="text-slate-700 italic">&ldquo;{enr.message}&rdquo;</p>}
               </div>
-              <span className="font-extrabold text-sm text-emerald-600">
-                ₹{enr.amount} ({enr.status})
-              </span>
+              <select
+                value={enr.status}
+                onChange={(e) => updateInquiryStatus(enr.id, e.target.value)}
+                className="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold"
+              >
+                <option value="New Inquiry">New Inquiry</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Enrolled">Enrolled</option>
+              </select>
             </div>
           ))}
         </div>
+
+        {/* General Queries / Demo Requests */}
+        {demos.length > 0 && (
+          <div className="p-6 rounded-3xl bg-white border border-slate-200 space-y-3">
+            <h3 className="font-extrabold text-base">General Queries &amp; Demo Requests ({demos.length})</h3>
+            {demos.map((d) => (
+              <div
+                key={d.id}
+                className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1"
+              >
+                <p className="font-bold text-sm">
+                  {d.name} • {d.phone} {d.email ? `(${d.email})` : ""}
+                </p>
+                <p className="text-indigo-600 font-semibold">{d.interest}</p>
+                {d.message && <p className="text-slate-600">{d.message}</p>}
+              </div>
+            ))}
+          </div>
+        )}
       </main>
 
       {/* Edit Batch Modal */}
