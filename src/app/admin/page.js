@@ -547,6 +547,11 @@ export default function MentorAdmin() {
                 <p className="text-slate-500">
                   {enr.courseTitle} • {enr.enrollCode}
                 </p>
+                {enr.loginPassword && (
+                  <p className="font-mono text-[11px] text-emerald-700 font-bold">
+                    Student Login Pass: {enr.loginPassword}
+                  </p>
+                )}
                 {enr.message && <p className="text-slate-700 italic">&ldquo;{enr.message}&rdquo;</p>}
               </div>
               <select

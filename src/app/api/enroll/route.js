@@ -107,6 +107,28 @@ export async function PATCH(req) {
   }
 
   db.enrollments[idx].status = status;
+
+  // Auto-create student login credentials when Mentor marks student as Enrolled
+  if (status === "Enrolled") {
+    const enr = db.enrollments[idx];
+    const email = enr.studentEmail.toLowerCase();
+    if (!db.students) db.students = [];
+    let stu = db.students.find((s) => s.email.toLowerCase() === email);
+    if (!stu) {
+      const generatedPass = `Edu@${Math.floor(1000 + Math.random() * 9000)}`;
+      stu = {
+        id: `stu-${Date.now()}`,
+        name: enr.studentName,
+        email,
+        phone: enr.studentPhone,
+        password: generatedPass,
+        createdAt: new Date().toISOString()
+      };
+      db.students.push(stu);
+    }
+    db.enrollments[idx].loginPassword = stu.password;
+  }
+
   await writeDb(db);
   return NextResponse.json({ status: true, data: db.enrollments[idx] });
 }
