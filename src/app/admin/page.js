@@ -29,6 +29,12 @@ export default function MentorAdmin() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifs, setShowNotifs] = useState(false);
   const [editingCourse, setEditingCourse] = useState(null);
+  const [contactSettings, setContactSettings] = useState({
+    phone: "",
+    whatsapp: "",
+    email: "",
+    location: ""
+  });
   const [toast, setToast] = useState("");
   const [form, setForm] = useState({
     title: "",
@@ -46,10 +52,11 @@ export default function MentorAdmin() {
   }
 
   async function loadAll() {
-    const [cRes, eRes, nRes] = await Promise.all([
+    const [cRes, eRes, nRes, sRes] = await Promise.all([
       fetch("/api/courses").then((r) => r.json()),
       fetch("/api/enroll").then((r) => r.json()),
-      fetch("/api/notifications").then((r) => r.json())
+      fetch("/api/notifications").then((r) => r.json()),
+      fetch("/api/settings").then((r) => r.json())
     ]);
     if (cRes.status) setCourses(cRes.data);
     if (eRes.status) {
@@ -59,6 +66,22 @@ export default function MentorAdmin() {
     if (nRes.status) {
       setNotifications(nRes.data || []);
       setUnreadCount(nRes.unreadCount || 0);
+    }
+    if (sRes.status && sRes.data) {
+      setContactSettings(sRes.data);
+    }
+  }
+
+  async function saveContactSettings(e) {
+    e.preventDefault();
+    const res = await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(contactSettings)
+    }).then((r) => r.json());
+    if (res.status) {
+      setContactSettings(res.data);
+      notify("Contact details updated on live site!");
     }
   }
 
@@ -341,6 +364,71 @@ export default function MentorAdmin() {
             <p className="text-2xl font-extrabold mt-1">{demos.length}</p>
           </div>
         </div>
+
+        {/* Contact Details Editor */}
+        <form
+          onSubmit={saveContactSettings}
+          className="p-6 rounded-3xl bg-white border border-slate-200 space-y-4"
+        >
+          <h2 className="font-extrabold text-lg">Mentor Contact Details (Public Site)</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                Display Phone / Call
+              </label>
+              <input
+                required
+                placeholder="+91 98765 43210"
+                value={contactSettings.phone}
+                onChange={(e) => setContactSettings({ ...contactSettings, phone: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                WhatsApp Number (with 91)
+              </label>
+              <input
+                required
+                placeholder="919876543210"
+                value={contactSettings.whatsapp}
+                onChange={(e) =>
+                  setContactSettings({ ...contactSettings, whatsapp: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1">Email</label>
+              <input
+                required
+                type="email"
+                placeholder="hello@ananthdev.in"
+                value={contactSettings.email}
+                onChange={(e) => setContactSettings({ ...contactSettings, email: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-500 mb-1">Location</label>
+              <input
+                required
+                placeholder="Chennai, India"
+                value={contactSettings.location}
+                onChange={(e) =>
+                  setContactSettings({ ...contactSettings, location: e.target.value })
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+          >
+            <Save className="w-3.5 h-3.5" /> Save Contact Details
+          </button>
+        </form>
 
         {/* Add Course */}
         <form

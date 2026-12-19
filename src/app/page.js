@@ -38,12 +38,23 @@ export default function EduSparkHome() {
   });
   const [demoMsg, setDemoMsg] = useState("");
   const [mindsetTab, setMindsetTab] = useState("stress");
+  const [contactInfo, setContactInfo] = useState({
+    phone: "+91 98765 43210",
+    whatsapp: "919876543210",
+    email: "hello@ananthdev.in",
+    location: "Chennai, Tamil Nadu (Online Worldwide)"
+  });
 
   useEffect(() => {
     fetch("/api/courses")
       .then((r) => r.json())
       .then((json) => {
         if (json.status) setCourses(json.data);
+      });
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.status && json.data) setContactInfo(json.data);
       });
   }, []);
 
@@ -202,7 +213,7 @@ export default function EduSparkHome() {
             </div>
             <div className="flex items-center gap-3">
               <a
-                href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                href={`https://wa.me/${contactInfo.whatsapp}?text=${encodeURIComponent(
                   `Hi Mentor! I raised query ${inquiryReceipt.enrollCode} for ${inquiryReceipt.courseTitle}. Name: ${inquiryReceipt.studentName}`
                 )}`}
                 target="_blank"
@@ -411,21 +422,21 @@ export default function EduSparkHome() {
                 <Phone className="w-4 h-4 text-indigo-400 shrink-0" />
                 <div>
                   <p className="text-slate-400">WhatsApp / Call</p>
-                  <p className="font-bold text-white">+91 98765 43210</p>
+                  <p className="font-bold text-white">{contactInfo.phone}</p>
                 </div>
               </div>
               <div className="p-3.5 rounded-2xl bg-white/10 border border-white/10 flex items-center gap-3">
                 <Mail className="w-4 h-4 text-indigo-400 shrink-0" />
                 <div>
                   <p className="text-slate-400">Email</p>
-                  <p className="font-bold text-white">hello@ananthdev.in</p>
+                  <p className="font-bold text-white">{contactInfo.email}</p>
                 </div>
               </div>
               <div className="p-3.5 rounded-2xl bg-white/10 border border-white/10 flex items-center gap-3">
                 <MapPin className="w-4 h-4 text-indigo-400 shrink-0" />
                 <div>
                   <p className="text-slate-400">Location</p>
-                  <p className="font-bold text-white">Chennai, Tamil Nadu (Online Worldwide)</p>
+                  <p className="font-bold text-white">{contactInfo.location}</p>
                 </div>
               </div>
             </div>

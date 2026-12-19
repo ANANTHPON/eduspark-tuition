@@ -5,6 +5,12 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "tuition.json");
 
 const INITIAL_DB = {
+  settings: {
+    phone: "+91 98765 43210",
+    whatsapp: "919876543210",
+    email: "hello@ananthdev.in",
+    location: "Chennai, Tamil Nadu (Online Worldwide)"
+  },
   courses: [
     {
       id: "c1",
@@ -106,6 +112,7 @@ export async function readDb() {
     const raw = await fs.readFile(DB_PATH, "utf8");
     const parsed = JSON.parse(raw);
     if (!parsed.notifications) parsed.notifications = [];
+    if (!parsed.settings) parsed.settings = structuredClone(INITIAL_DB.settings);
     return parsed;
   } catch {
     await fs.mkdir(DATA_DIR, { recursive: true });
