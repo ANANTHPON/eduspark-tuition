@@ -38,6 +38,36 @@ export async function POST(req) {
   return NextResponse.json({ status: true, data: course }, { status: 201 });
 }
 
+export async function PUT(req) {
+  const body = await req.json();
+  const id = String(body.id || "");
+  if (!id) {
+    return NextResponse.json({ status: false, message: "Course ID required" }, { status: 400 });
+  }
+
+  const db = await readDb();
+  const idx = db.courses.findIndex((c) => c.id === id);
+  if (idx === -1) {
+    return NextResponse.json({ status: false, message: "Course not found" }, { status: 404 });
+  }
+
+  const current = db.courses[idx];
+  db.courses[idx] = {
+    ...current,
+    title: body.title !== undefined ? String(body.title).trim() : current.title,
+    category: body.category !== undefined ? String(body.category).trim() : current.category,
+    schedule: body.schedule !== undefined ? String(body.schedule).trim() : current.schedule,
+    duration: body.duration !== undefined ? String(body.duration).trim() : current.duration,
+    price: body.price !== undefined ? Math.round(Number(body.price)) : current.price,
+    meetLink: body.meetLink !== undefined ? String(body.meetLink).trim() : current.meetLink,
+    description:
+      body.description !== undefined ? String(body.description).trim() : current.description
+  };
+
+  await writeDb(db);
+  return NextResponse.json({ status: true, data: db.courses[idx] });
+}
+
 export async function DELETE(req) {
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");

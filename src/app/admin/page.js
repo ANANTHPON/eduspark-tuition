@@ -9,9 +9,12 @@ import {
   CheckCircle2,
   Lock,
   LogOut,
+  Pencil,
   Plus,
+  Save,
   Trash2,
-  Users
+  Users,
+  X
 } from "lucide-react";
 
 export default function MentorAdmin() {
@@ -24,6 +27,7 @@ export default function MentorAdmin() {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifs, setShowNotifs] = useState(false);
+  const [editingCourse, setEditingCourse] = useState(null);
   const [toast, setToast] = useState("");
   const [form, setForm] = useState({
     title: "",
@@ -135,6 +139,21 @@ export default function MentorAdmin() {
     await fetch(`/api/courses?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     await loadAll();
     notify("Batch removed");
+  }
+
+  async function handleSaveEdit(e) {
+    e.preventDefault();
+    if (!editingCourse) return;
+    const res = await fetch("/api/courses", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(editingCourse)
+    }).then((r) => r.json());
+    if (res.status) {
+      setEditingCourse(null);
+      await loadAll();
+      notify("Batch updated successfully!");
+    }
   }
 
   if (!unlocked) {
@@ -345,12 +364,23 @@ export default function MentorAdmin() {
                   {c.category} • {c.schedule} • ₹{c.price}
                 </p>
               </div>
-              <button
-                onClick={() => handleDeleteCourse(c.id)}
-                className="p-2 text-slate-400 hover:text-rose-600"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setEditingCourse(c)}
+                  className="p-2 text-slate-500 hover:text-indigo-600"
+                  aria-label={`Edit ${c.title}`}
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => handleDeleteCourse(c.id)}
+                  className="p-2 text-slate-400 hover:text-rose-600"
+                  aria-label={`Delete ${c.title}`}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -380,6 +410,117 @@ export default function MentorAdmin() {
           ))}
         </div>
       </main>
+
+      {/* Edit Batch Modal */}
+      {editingCourse && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+          onClick={() => setEditingCourse(null)}
+        >
+          <form
+            onSubmit={handleSaveEdit}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg p-7 rounded-3xl bg-white shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-extrabold">Edit Active Batch</h3>
+              <button type="button" onClick={() => setEditingCourse(null)}>
+                <X className="w-5 h-5 text-slate-500" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Batch Title</label>
+                <input
+                  required
+                  value={editingCourse.title}
+                  onChange={(e) => setEditingCourse({ ...editingCourse, title: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+                  <select
+                    value={editingCourse.category}
+                    onChange={(e) =>
+                      setEditingCourse({ ...editingCourse, category: e.target.value })
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+                  >
+                    <option>School Tuition</option>
+                    <option>Stress &amp; Pressure</option>
+                    <option>Senior Motivation</option>
+                    <option>Motivation</option>
+                    <option>Coding &amp; Career</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Fee (₹)</label>
+                  <input
+                    required
+                    type="number"
+                    value={editingCourse.price}
+                    onChange={(e) => setEditingCourse({ ...editingCourse, price: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Schedule</label>
+                  <input
+                    value={editingCourse.schedule}
+                    onChange={(e) =>
+                      setEditingCourse({ ...editingCourse, schedule: e.target.value })
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Duration</label>
+                  <input
+                    value={editingCourse.duration}
+                    onChange={(e) =>
+                      setEditingCourse({ ...editingCourse, duration: e.target.value })
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Google Meet / Zoom Link
+                </label>
+                <input
+                  value={editingCourse.meetLink}
+                  onChange={(e) => setEditingCourse({ ...editingCourse, meetLink: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  value={editingCourse.description}
+                  onChange={(e) =>
+                    setEditingCourse({ ...editingCourse, description: e.target.value })
+                  }
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+            >
+              <Save className="w-4 h-4" /> Save Changes
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
