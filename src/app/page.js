@@ -39,19 +39,19 @@ export default function EduSparkHome() {
   const [demoMsg, setDemoMsg] = useState("");
   const [mindsetTab, setMindsetTab] = useState("stress");
   const [contactInfo, setContactInfo] = useState({
-    phone: "+91 98765 43210",
-    whatsapp: "919876543210",
-    email: "hello@ananthdev.in",
+    phone: "+91 63834 00160",
+    whatsapp: "916383400160",
+    email: "pananth848@gmail.com",
     location: "Chennai, Tamil Nadu (Online Worldwide)"
   });
 
   useEffect(() => {
-    fetch("/api/courses")
+    fetch("/api/courses", { cache: "no-store" })
       .then((r) => r.json())
       .then((json) => {
         if (json.status) setCourses(json.data);
       });
-    fetch("/api/settings")
+    fetch("/api/settings", { cache: "no-store" })
       .then((r) => r.json())
       .then((json) => {
         if (json.status && json.data) setContactInfo(json.data);

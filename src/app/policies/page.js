@@ -35,7 +35,9 @@ export default function PoliciesPage() {
           <p className="text-sm text-slate-600">
             <strong>EduSpark Online Tuition &amp; Motivation</strong>
             <br />
-            Email: hello@ananthdev.in
+            Phone / WhatsApp: +91 63834 00160
+            <br />
+            Email: pananth848@gmail.com
             <br />
             Location: Chennai, Tamil Nadu, India
           </p>

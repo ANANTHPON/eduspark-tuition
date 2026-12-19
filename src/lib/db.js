@@ -6,9 +6,9 @@ const DB_PATH = path.join(DATA_DIR, "tuition.json");
 
 const INITIAL_DB = {
   settings: {
-    phone: "+91 98765 43210",
-    whatsapp: "919876543210",
-    email: "hello@ananthdev.in",
+    phone: "+91 63834 00160",
+    whatsapp: "916383400160",
+    email: "pananth848@gmail.com",
     location: "Chennai, Tamil Nadu (Online Worldwide)"
   },
   courses: [
