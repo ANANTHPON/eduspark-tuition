@@ -1,0 +1,86 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+
+const DATA_DIR = path.join(process.cwd(), "data");
+const DB_PATH = path.join(DATA_DIR, "tuition.json");
+
+const INITIAL_DB = {
+  courses: [
+    {
+      id: "c1",
+      title: "10th & 12th Maths + Science Live Tuition",
+      category: "School Tuition",
+      instructor: "Ananth P",
+      schedule: "Mon–Fri • 6:30 PM IST",
+      duration: "Monthly Batch",
+      price: 999,
+      meetLink: "https://meet.google.com/new",
+      description: "Concept-first live classes with weekly mock tests, doubt clearing, and board exam paper solving."
+    },
+    {
+      id: "c2",
+      title: "Student Motivation & Exam Confidence Bootcamp",
+      category: "Motivation",
+      instructor: "Ananth P",
+      schedule: "Sat–Sun • 10:00 AM IST",
+      duration: "4 Weeks Live",
+      price: 499,
+      meetLink: "https://meet.google.com/new",
+      description: "Overcome procrastination, build daily study discipline, manage exam stress, and set clear life goals."
+    },
+    {
+      id: "c3",
+      title: "Full-Stack Web & Coding Foundation",
+      category: "Coding & Career",
+      instructor: "Ananth P",
+      schedule: "Tue, Thu, Sat • 8:00 PM IST",
+      duration: "8 Weeks Live",
+      price: 1999,
+      meetLink: "https://meet.google.com/new",
+      description: "Learn HTML, CSS, JavaScript, React & Next.js by building real projects for interviews & freelancing."
+    },
+    {
+      id: "c4",
+      title: "Public Speaking & Interview Mindset",
+      category: "Motivation",
+      instructor: "Ananth P",
+      schedule: "Sundays • 5:00 PM IST",
+      duration: "4 Weeks Live",
+      price: 699,
+      meetLink: "https://meet.google.com/new",
+      description: "Practical communication drills, stage fear removal, and mock interviews for students & job seekers."
+    }
+  ],
+  enrollments: [
+    {
+      id: "enr-1",
+      enrollCode: "EDU-401928",
+      courseId: "c2",
+      courseTitle: "Student Motivation & Exam Confidence Bootcamp",
+      studentName: "Divya K",
+      studentEmail: "divya@example.com",
+      studentPhone: "9876543210",
+      amount: 499,
+      status: "Paid",
+      paymentId: "pay_demo_edu1",
+      createdAt: "2026-12-19T05:00:00.000Z"
+    }
+  ],
+  demos: []
+};
+
+export async function readDb() {
+  try {
+    const raw = await fs.readFile(DB_PATH, "utf8");
+    return JSON.parse(raw);
+  } catch {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(DB_PATH, JSON.stringify(INITIAL_DB, null, 2), "utf8");
+    return structuredClone(INITIAL_DB);
+  }
+}
+
+export async function writeDb(db) {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2), "utf8");
+}
