@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  Bell,
   BookOpen,
   CheckCircle2,
   Lock,
@@ -20,6 +21,9 @@ export default function MentorAdmin() {
   const [courses, setCourses] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [demos, setDemos] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [showNotifs, setShowNotifs] = useState(false);
   const [toast, setToast] = useState("");
   const [form, setForm] = useState({
     title: "",
@@ -37,15 +41,26 @@ export default function MentorAdmin() {
   }
 
   async function loadAll() {
-    const [cRes, eRes] = await Promise.all([
+    const [cRes, eRes, nRes] = await Promise.all([
       fetch("/api/courses").then((r) => r.json()),
-      fetch("/api/enroll").then((r) => r.json())
+      fetch("/api/enroll").then((r) => r.json()),
+      fetch("/api/notifications").then((r) => r.json())
     ]);
     if (cRes.status) setCourses(cRes.data);
     if (eRes.status) {
       setEnrollments(eRes.data.enrollments || []);
       setDemos(eRes.data.demos || []);
     }
+    if (nRes.status) {
+      setNotifications(nRes.data || []);
+      setUnreadCount(nRes.unreadCount || 0);
+    }
+  }
+
+  async function markAllRead() {
+    await fetch("/api/notifications", { method: "PATCH" });
+    setUnreadCount(0);
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   }
 
   useEffect(() => {
@@ -54,6 +69,28 @@ export default function MentorAdmin() {
       loadAll();
     }
   }, []);
+
+  // Poll every 5 seconds for new student payment notifications
+  useEffect(() => {
+    if (!unlocked) return;
+    const timer = setInterval(async () => {
+      try {
+        const nRes = await fetch("/api/notifications").then((r) => r.json());
+        if (nRes.status) {
+          setNotifications(nRes.data || []);
+          setUnreadCount((prev) => {
+            if (nRes.unreadCount > prev) {
+              loadAll();
+            }
+            return nRes.unreadCount || 0;
+          });
+        }
+      } catch {
+        // ignore transient poll error
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [unlocked]);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -149,15 +186,70 @@ export default function MentorAdmin() {
             </Link>
             <h1 className="font-extrabold text-base">EduSpark Mentor Dashboard</h1>
           </div>
-          <button
-            onClick={() => {
-              sessionStorage.removeItem("eduspark_admin");
-              setUnlocked(false);
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 text-xs font-semibold"
-          >
-            <LogOut className="w-3.5 h-3.5" /> Lock
-          </button>
+          <div className="flex items-center gap-3 relative">
+            <button
+              type="button"
+              onClick={() => setShowNotifs((v) => !v)}
+              className="relative p-2.5 rounded-full border border-slate-200 hover:border-indigo-600 text-slate-700 transition"
+              aria-label="Notifications"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center animate-pulse">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => {
+                sessionStorage.removeItem("eduspark_admin");
+                setUnlocked(false);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 text-xs font-semibold"
+            >
+              <LogOut className="w-3.5 h-3.5" /> Lock
+            </button>
+
+            {showNotifs && (
+              <div className="absolute right-0 top-12 w-80 sm:w-96 p-4 rounded-2xl bg-white border border-slate-200 shadow-2xl z-50 space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span className="font-extrabold text-xs uppercase tracking-wider text-slate-700">
+                    Payment Alerts ({unreadCount} new)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={markAllRead}
+                    className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                  >
+                    Mark all read
+                  </button>
+                </div>
+                <div className="max-h-72 overflow-y-auto space-y-2">
+                  {notifications.length === 0 ? (
+                    <p className="text-xs text-slate-400 py-4 text-center">No notifications yet.</p>
+                  ) : (
+                    notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        className={`p-3 rounded-xl border text-xs space-y-1 ${
+                          n.read
+                            ? "bg-slate-50 border-slate-100 text-slate-600"
+                            : "bg-emerald-50 border-emerald-200 text-emerald-900"
+                        }`}
+                      >
+                        <p className="font-bold">{n.title}</p>
+                        <p>{n.message}</p>
+                        <p className="text-[10px] opacity-70 font-mono">
+                          {new Date(n.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 

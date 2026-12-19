@@ -88,13 +88,25 @@ const INITIAL_DB = {
       createdAt: "2026-12-19T05:00:00.000Z"
     }
   ],
-  demos: []
+  demos: [],
+  notifications: [
+    {
+      id: "notif-1",
+      type: "payment",
+      title: "New Payment Received!",
+      message: "Divya K paid ₹499 for Student Motivation & Exam Confidence Bootcamp (EDU-401928)",
+      read: false,
+      createdAt: "2026-12-19T05:00:00.000Z"
+    }
+  ]
 };
 
 export async function readDb() {
   try {
     const raw = await fs.readFile(DB_PATH, "utf8");
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!parsed.notifications) parsed.notifications = [];
+    return parsed;
   } catch {
     await fs.mkdir(DATA_DIR, { recursive: true });
     await fs.writeFile(DB_PATH, JSON.stringify(INITIAL_DB, null, 2), "utf8");
