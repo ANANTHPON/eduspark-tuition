@@ -79,6 +79,16 @@ const INITIAL_DB = {
       description: "Empowering sessions for senior adults and career restarters — breaking age barriers, building tech confidence, and living with purpose."
     }
   ],
+  students: [
+    {
+      id: "stu-1",
+      name: "Divya K",
+      email: "divya@example.com",
+      phone: "9876543210",
+      password: "Password123",
+      createdAt: "2026-12-19T05:00:00.000Z"
+    }
+  ],
   enrollments: [
     {
       id: "enr-1",
@@ -89,7 +99,7 @@ const INITIAL_DB = {
       studentEmail: "divya@example.com",
       studentPhone: "9876543210",
       amount: 499,
-      status: "Paid",
+      status: "Enrolled",
       paymentId: "pay_demo_edu1",
       createdAt: "2026-12-19T05:00:00.000Z"
     }
@@ -113,6 +123,7 @@ export async function readDb() {
     const parsed = JSON.parse(raw);
     if (!parsed.notifications) parsed.notifications = [];
     if (!parsed.settings) parsed.settings = structuredClone(INITIAL_DB.settings);
+    if (!parsed.students) parsed.students = structuredClone(INITIAL_DB.students);
     return parsed;
   } catch {
     await fs.mkdir(DATA_DIR, { recursive: true });

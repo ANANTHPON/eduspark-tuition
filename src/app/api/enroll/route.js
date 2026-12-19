@@ -10,7 +10,16 @@ export async function GET(req) {
     const list = db.enrollments.filter(
       (e) => e.studentEmail.toLowerCase() === email.trim().toLowerCase()
     );
-    return NextResponse.json({ status: true, data: list, courses: db.courses });
+    const enrolledCourseIds = new Set(list.map((e) => e.courseId));
+    const myCourses = db.courses
+      .filter((c) => enrolledCourseIds.has(c.id))
+      .map((c) => {
+        const isUnlocked = list.some(
+          (e) => e.courseId === c.id && (e.status === "Enrolled" || e.status === "Paid")
+        );
+        return isUnlocked ? c : { ...c, meetLink: null };
+      });
+    return NextResponse.json({ status: true, data: list, courses: myCourses });
   }
 
   return NextResponse.json({
