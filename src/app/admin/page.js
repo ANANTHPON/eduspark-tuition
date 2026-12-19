@@ -180,7 +180,7 @@ export default function MentorAdmin() {
           </span>
           <div>
             <h1 className="text-xl font-extrabold">Mentor Admin Login</h1>
-            <p className="font-mono text-xs text-slate-400 mt-1">Default PIN: 1234</p>
+            <p className="text-xs text-slate-400 mt-1">Authorized mentor access only</p>
           </div>
           <input
             type="password"
