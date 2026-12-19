@@ -29,6 +29,7 @@ export default function EduSparkHome() {
 
   const [demoForm, setDemoForm] = useState({ name: "", phone: "", interest: "School Tuition" });
   const [demoMsg, setDemoMsg] = useState("");
+  const [mindsetTab, setMindsetTab] = useState("stress");
 
   useEffect(() => {
     fetch("/api/courses")
@@ -307,6 +308,112 @@ export default function EduSparkHome() {
         </div>
       </section>
 
+      {/* Interactive Stress Relief & All-Age Motivation Section */}
+      <section className="max-w-6xl mx-auto px-6 py-12">
+        <div className="p-8 sm:p-10 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">
+                MINDSET &amp; WELLNESS
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold mt-1">
+                Stress Relief &amp; Motivation for Every Age
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: "stress", label: "Beat Stress & Pressure" },
+                { id: "senior", label: "Age 35+ / 50+ Confidence" },
+                { id: "student", label: "Student Focus" }
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setMindsetTab(t.id)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition ${
+                    mindsetTab === t.id
+                      ? "bg-indigo-600 text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {mindsetTab === "stress" && (
+            <div className="grid md:grid-cols-3 gap-4">
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p className="font-bold text-sm text-indigo-600">1. 2-Minute Calm Reset</p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Use 4-7-8 breathing before meetings or exams to lower cortisol and restore clear thinking immediately.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p className="font-bold text-sm text-indigo-600">2. Break Work Pressure</p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Separate urgent tasks from noise using simple 25-minute focus sprints without burnout.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p className="font-bold text-sm text-indigo-600">3. Emotional Resilience</p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Guided live sessions to handle workplace pressure, family expectations, and self-doubt calmly.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {mindsetTab === "senior" && (
+            <div className="grid md:grid-cols-3 gap-4">
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p className="font-bold text-sm text-indigo-600">1. Age Is Just a Number</p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Whether you are 35, 50, or 65+, your life experience is a superpower — start new skills with zero hesitation.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p className="font-bold text-sm text-indigo-600">2. Second-Innings Purpose</p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Build confidence for career restarts, small business ideas, and digital literacy at your own comfortable pace.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p className="font-bold text-sm text-indigo-600">3. Supportive Community</p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Friendly weekend group sessions where elders and senior professionals motivate and uplift each other.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {mindsetTab === "student" && (
+            <div className="grid md:grid-cols-3 gap-4">
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p className="font-bold text-sm text-indigo-600">1. Zero Exam Fear</p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Turn syllabus overwhelm into a calm daily checklist with weekly mock tests and mentor feedback.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p className="font-bold text-sm text-indigo-600">2. Beat Distractions</p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Practical phone-free study blocks that improve memory retention and concentration.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p className="font-bold text-sm text-indigo-600">3. Career Clarity</p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  1-on-1 guidance on choosing college streams, coding skills, and interview confidence.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* Free Demo Booking */}
       <section id="demo" className="max-w-4xl mx-auto px-6 py-14">
         <div className="p-8 sm:p-10 rounded-3xl bg-[#0B0F17] text-white grid md:grid-cols-12 gap-8 items-center">
@@ -343,6 +450,8 @@ export default function EduSparkHome() {
               className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-xs text-white"
             >
               <option>School Tuition</option>
+              <option>Stress &amp; Pressure Relief</option>
+              <option>Senior Motivation (Age 35+ / 50+)</option>
               <option>Motivation &amp; Mindset</option>
               <option>Coding &amp; Career</option>
             </select>

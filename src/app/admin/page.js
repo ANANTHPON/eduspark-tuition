@@ -205,6 +205,8 @@ export default function MentorAdmin() {
               className="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"
             >
               <option>School Tuition</option>
+              <option>Stress &amp; Pressure</option>
+              <option>Senior Motivation</option>
               <option>Motivation</option>
               <option>Coding &amp; Career</option>
             </select>
