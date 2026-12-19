@@ -200,13 +200,25 @@ export default function EduSparkHome() {
                 <strong>{inquiryReceipt.studentPhone || inquiryReceipt.studentEmail}</strong> shortly.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setInquiryReceipt(null)}
-              className="text-xs font-bold underline"
-            >
-              Dismiss
-            </button>
+            <div className="flex items-center gap-3">
+              <a
+                href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                  `Hi Mentor! I raised query ${inquiryReceipt.enrollCode} for ${inquiryReceipt.courseTitle}. Name: ${inquiryReceipt.studentName}`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+              >
+                Send on WhatsApp →
+              </a>
+              <button
+                type="button"
+                onClick={() => setInquiryReceipt(null)}
+                className="text-xs font-bold underline"
+              >
+                Dismiss
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -7,6 +7,7 @@ import {
   Bell,
   BookOpen,
   CheckCircle2,
+  Download,
   Lock,
   LogOut,
   Pencil,
@@ -166,6 +167,41 @@ export default function MentorAdmin() {
       await loadAll();
       notify(`Inquiry marked ${status}`);
     }
+  }
+
+  function exportLeadsCsv() {
+    const rows = [
+      ["Code", "Name", "Phone", "Email", "Program", "Status", "Message", "Date"],
+      ...enrollments.map((e) => [
+        e.enrollCode,
+        e.studentName,
+        e.studentPhone,
+        e.studentEmail,
+        e.courseTitle,
+        e.status,
+        (e.message || "").replace(/"/g, '""'),
+        e.createdAt
+      ]),
+      ...demos.map((d) => [
+        "DEMO",
+        d.name,
+        d.phone,
+        d.email || "",
+        d.interest,
+        "Demo Request",
+        (d.message || "").replace(/"/g, '""'),
+        d.createdAt
+      ])
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${c ?? ""}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `eduspark-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify("Leads exported to CSV!");
   }
 
   if (!unlocked) {
@@ -399,9 +435,18 @@ export default function MentorAdmin() {
 
         {/* Batch Inquiries & Contact Leads */}
         <div className="p-6 rounded-3xl bg-white border border-slate-200 space-y-3">
-          <h3 className="font-extrabold text-base flex items-center gap-2">
-            <Users className="w-4 h-4 text-indigo-600" /> Batch Inquiries &amp; Leads ({enrollments.length})
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-extrabold text-base flex items-center gap-2">
+              <Users className="w-4 h-4 text-indigo-600" /> Batch Inquiries &amp; Leads ({enrollments.length})
+            </h3>
+            <button
+              type="button"
+              onClick={exportLeadsCsv}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 hover:border-indigo-600 text-xs font-semibold text-slate-700 transition"
+            >
+              <Download className="w-3.5 h-3.5" /> Export Leads (CSV)
+            </button>
+          </div>
           {enrollments.map((enr) => (
             <div
               key={enr.id}
